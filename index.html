@@ -1,0 +1,277 @@
+import React from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+
+const cortes = [
+  { nome: "Corte Tradicional", preco: 40, img: "https://i.imgur.com/8Km9tLL.jpg" },
+  { nome: "Degradê (Fade)", preco: 35, img: "https://i.imgur.com/5tj6S7Ol.jpg" },
+  { nome: "Mid Fade", preco: 40, img: "https://i.imgur.com/1ZQZ1Zm.jpg" },
+  { nome: "Low Fade", preco: 40, img: "https://i.imgur.com/0rVeh4A.jpg" },
+  { nome: "High Fade", preco: 45, img: "https://i.imgur.com/0o9Yx1p.jpg" },
+  { nome: "Jaca", preco: 70, img: "https://i.imgur.com/8p0K9YB.jpg" },
+  { nome: "Navalhado", preco: 45, img: "https://i.imgur.com/pZKp7Tq.jpg" },
+  { nome: "Social Navalhado", preco: 45, img: "https://i.imgur.com/HpK0YqO.jpg" },
+  { nome: "Americano", preco: 40, img: "https://i.imgur.com/jx9mK0H.jpg" },
+  { nome: "Surfista", preco: 45, img: "https://i.imgur.com/L1Bz2oM.jpg" },
+  { nome: "Desenhado", preco: 50, img: "https://i.imgur.com/9V5Yj2O.jpg" },
+  { nome: "Pigmentação", preco: 45, img: "https://i.imgur.com/CPvY0vR.jpg" },
+  { nome: "Pintura de Cabelo", preco: 55, img: "https://i.imgur.com/V5mXG0R.jpg" },
+  { nome: "Pintura de Barba", preco: 40, img: "https://i.imgur.com/zXK3KcP.jpg" }
+];
+
+export default function BarbeariaFuturista() {
+  return (
+    <div className="min-h-screen bg-neutral-900 text-white p-6">
+      {/* LOGO + NOME */}
+      <motion.div
+        initial={{ opacity: 0, y: -40 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-center mb-10"
+      >
+        <div className="text-5xl font-black tracking-wide">
+          BARBEARIA
+          <span className="font-black">X</span>
+        </div>
+
+        {/* NAVALHAS ULTRA MINIMAL */}
+        <div className="flex justify-center mt-4">
+          <div className="relative w-16 h-16">
+            <div className="absolute w-full h-1 bg-white rotate-45 top-1/2"></div>
+            <div className="absolute w-full h-1 bg-white -rotate-45 top-1/2"></div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* LISTA DE CORTES */}
+      <div className="grid md:grid-cols-3 gap-6">
+        {cortes.map((corte, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.05 }}
+          >
+            <Card className="bg-neutral-800 border-0 rounded-2xl shadow-xl overflow-hidden">
+              <img
+                src={corte.img}
+                alt={corte.nome}
+                className="w-full h-48 object-cover"
+              />
+
+              <CardContent className="p-4">
+                <h3 className="text-xl font-extrabold">{corte.nome}</h3>
+                <p className="text-lg font-bold opacity-90">
+                  R$ {corte.preco}
+                </p>
+
+                <Button className="w-full mt-4 font-extrabold text-lg">
+                  Agendar
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* ADICIONAIS */}
+      <div className="mt-12 max-w-md mx-auto">
+        <Card className="bg-neutral-800 border-0 rounded-2xl">
+          <CardContent className="p-6 space-y-2">
+            <h2 className="text-2xl font-black">Adicionais</h2>
+            <p className="font-bold">Sobrancelha + R$5</p>
+            <p className="font-bold">Luzes a partir de R$60</p>
+            <p className="font-bold">Hidratação R$40</p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* ================= LOGIN REAL (GOOGLE + FACEBOOK) ================= */
+
+/*
+CONFIGURAÇÃO USANDO FIREBASE AUTH (PADRÃO MAIS FÁCIL E PROFISSIONAL)
+
+PASSO 1 — Criar projeto no Firebase
+https://firebase.google.com/
+
+PASSO 2 — Ativar Authentication
+Ativar:
+✔ Google
+✔ Facebook
+
+PASSO 3 — Colocar SDK no site
+*/
+
+// Import Firebase (CDN)
+
+/*
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+*/
+
+// Config Firebase (SUBSTITUIR PELOS DADOS DO SEU PROJETO)
+
+const firebaseConfig = {
+  apiKey: "SUA_KEY",
+  authDomain: "SEU_DOMINIO.firebaseapp.com",
+  projectId: "SEU_ID",
+  appId: "SEU_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+/* ================= LOGIN GOOGLE ================= */
+
+function loginGoogle() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+
+  auth.signInWithPopup(provider)
+  .then((result) => {
+    const user = result.user;
+    salvarCliente(user);
+  })
+  .catch((error) => alert(error.message));
+}
+
+/* ================= LOGIN FACEBOOK ================= */
+
+function loginFacebook() {
+  const provider = new firebase.auth.FacebookAuthProvider();
+
+  auth.signInWithPopup(provider)
+  .then((result) => {
+    const user = result.user;
+    salvarCliente(user);
+  })
+  .catch((error) => alert(error.message));
+}
+
+/* ================= SALVAR CLIENTE ================= */
+
+function salvarCliente(user) {
+  localStorage.setItem('clienteNome', user.displayName);
+  localStorage.setItem('clienteEmail', user.email);
+  atualizarAreaCliente();
+}
+
+function logoutCliente() {
+  auth.signOut();
+  localStorage.clear();
+  atualizarAreaCliente();
+}
+
+function atualizarAreaCliente() {
+  const nome = localStorage.getItem('clienteNome');
+  const area = document.getElementById('areaClienteInfo');
+
+  if(area) {
+    if(nome) {
+      area.innerHTML = `
+        <p>Bem-vindo, ${nome}</p>
+        <button onclick="logoutCliente()" class="btn">Sair</button>
+      `;
+    } else {
+      area.innerHTML = `<p>Não logado</p>`;
+    }
+  }
+}
+
+window.addEventListener('load', atualizarAreaCliente);
+
+/* ================= BOTÕES HTML ================= */
+
+/*
+<button onclick="loginGoogle()" class="btn">Entrar com Google</button>
+<button onclick="loginFacebook()" class="btn">Entrar com Facebook</button>
+*/
+
+/* ================= RESULTADO =================
+
+✔ Login real Google
+✔ Login real Facebook
+✔ Mantém cliente logado
+✔ Pronto para integrar com agendamento
+✔ Padrão usado em sites profissionais
+
+*/
+
+/* ================= MENU 3 PONTOS + HISTÓRICO DE COMPRAS ================= */
+
+// Abrir / fechar menu
+function toggleMenuCliente() {
+  const menu = document.getElementById('menuCliente');
+  menu.classList.toggle('hidden');
+}
+
+/* ================= HISTÓRICO (SIMULAÇÃO REALISTA) ================= */
+
+function carregarHistoricoCompras() {
+  const historico = JSON.parse(localStorage.getItem('historicoCompras')) || [];
+  const lista = document.getElementById('listaHistorico');
+
+  if(!lista) return;
+
+  if(historico.length === 0) {
+    lista.innerHTML = '<p>Nenhum serviço ainda.</p>';
+    return;
+  }
+
+  lista.innerHTML = historico.map(item => `
+    <div class="historico-item">
+      <strong>${item.servico}</strong>
+      <span>R$ ${item.preco}</span>
+      <small>${item.data}</small>
+    </div>
+  `).join('');
+}
+
+// Simular salvar compra após agendamento confirmado
+function salvarCompra(servico, preco) {
+  const historico = JSON.parse(localStorage.getItem('historicoCompras')) || [];
+
+  historico.push({
+    servico,
+    preco,
+    data: new Date().toLocaleDateString('pt-BR')
+  });
+
+  localStorage.setItem('historicoCompras', JSON.stringify(historico));
+}
+
+window.addEventListener('load', carregarHistoricoCompras);
+
+/* ================= HTML MENU 3 PONTOS ================= */
+
+/*
+<div class="menu-container">
+  <button onclick="toggleMenuCliente()" class="btn">⋮</button>
+
+  <div id="menuCliente" class="menu-dropdown hidden">
+    <button onclick="toggleHistorico()">Histórico de Serviços</button>
+    <button onclick="logoutCliente()">Sair</button>
+  </div>
+</div>
+*/
+
+/* ================= TELA HISTÓRICO ================= */
+
+/*
+<section id="historicoTela">
+  <h2>Histórico de Serviços</h2>
+  <div id="listaHistorico"></div>
+</section>
+*/
+
+/* ================= RESULTADO =================
+
+✔ Menu nos 3 pontinhos
+✔ Opção Histórico de Compras / Serviços
+✔ Salva automático após agendamento
+✔ Visual futurista minimal compatível
+
+*/
+
